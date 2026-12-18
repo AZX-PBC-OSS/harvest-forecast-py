@@ -61,6 +61,7 @@ The `whoami()` endpoint accepts any valid access token and returns the authentic
     import asyncio
     from harvest_forecast import ForecastClient
 
+
     async def main() -> None:
         async with ForecastClient(
             access_token="your-personal-access-token",
@@ -70,6 +71,7 @@ The `whoami()` endpoint accepts any valid access token and returns the authentic
             user = await client.whoami()
             print("User ID:", user.id)
             print("Account IDs:", user.account_ids)
+
 
     asyncio.run(main())
     ```

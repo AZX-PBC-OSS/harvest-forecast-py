@@ -21,6 +21,7 @@ Use the client as a context manager so the underlying HTTP connection pool is pr
     import asyncio
     from harvest_forecast import ForecastClient
 
+
     async def main() -> None:
         async with ForecastClient(
             access_token="your-personal-access-token",
@@ -29,6 +30,7 @@ Use the client as a context manager so the underlying HTTP connection pool is pr
         ) as client:
             # ... use client ...
             pass
+
 
     asyncio.run(main())
     ```

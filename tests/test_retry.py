@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import warnings
+
 import httpx
 import pytest
 from tenacity import Future, RetryCallState
@@ -127,11 +129,11 @@ class TestRetryAfterSeconds:
 
 
 class TestWait:
-    def _make_state(self, exc: BaseException) -> RetryCallState:
-        future = Future.construct(attempt_number=1, value=exc, has_exception=True)
+    def _make_state(self, exc: BaseException, *, attempt_number: int = 1) -> RetryCallState:
+        future = Future.construct(attempt_number=attempt_number, value=exc, has_exception=True)
         state = RetryCallState.__new__(RetryCallState)
         state.outcome = future
-        state.attempt_number = 1
+        state.attempt_number = attempt_number
         return state
 
     def test_no_wait_policy_returns_zero(self) -> None:
@@ -149,8 +151,15 @@ class TestWait:
             max_attempts=3, initial_seconds=1.0, max_seconds=60.0, jitter_seconds=0.0
         )
         exc = ForecastRateLimitError(429, "", "https://example.com", retry_after=30.0)
-        wait = policy.wait(self._make_state(exc))
-        assert wait >= 30.0
+        assert policy.wait(self._make_state(exc)) == 30.0
+
+    def test_rate_limit_retry_after_does_not_reduce_backoff(self) -> None:
+        policy = RetryPolicy(
+            max_attempts=6, initial_seconds=1.0, max_seconds=60.0, jitter_seconds=0.0
+        )
+        exc = ForecastRateLimitError(429, "", "https://example.com", retry_after=2.0)
+        state = self._make_state(exc, attempt_number=5)
+        assert policy.wait(state) == 16.0
 
     def test_rate_limit_retry_after_ignored_when_policy_does_not_wait(self) -> None:
         policy = RetryPolicy(
@@ -159,18 +168,59 @@ class TestWait:
         exc = ForecastRateLimitError(429, "", "https://example.com", retry_after=30.0)
         assert policy.wait(self._make_state(exc)) == 0.0
 
+    @pytest.mark.parametrize(
+        ("initial_seconds", "attempt_number", "expected"),
+        [
+            (1.0, 1, 1.0),
+            (1.0, 2, 2.0),
+            (1.0, 3, 4.0),
+            (1.0, 4, 8.0),
+            (1.0, 5, 10.0),
+            (0.5, 1, 0.5),
+            (0.5, 2, 1.0),
+            (0.5, 3, 2.0),
+        ],
+    )
+    def test_exponential_backoff_values(
+        self,
+        initial_seconds: float,
+        attempt_number: int,
+        expected: float,
+    ) -> None:
+        policy = RetryPolicy(
+            max_attempts=6,
+            initial_seconds=initial_seconds,
+            max_seconds=10.0,
+            jitter_seconds=0.0,
+        )
+        exc = ForecastServerError(500, "", "https://example.com")
+        state = self._make_state(exc, attempt_number=attempt_number)
+        assert policy.wait(state) == expected
+
     def test_non_rate_limit_error_uses_exponential_backoff(self) -> None:
         policy = RetryPolicy(
             max_attempts=3, initial_seconds=1.0, max_seconds=60.0, jitter_seconds=0.0
         )
         exc = ForecastServerError(500, "", "https://example.com")
-        wait = policy.wait(self._make_state(exc))
-        assert wait >= 1.0
+        assert policy.wait(self._make_state(exc)) == 1.0
 
     def test_rate_limit_without_retry_after_uses_exponential_backoff(self) -> None:
         policy = RetryPolicy(
             max_attempts=3, initial_seconds=1.0, max_seconds=60.0, jitter_seconds=0.0
         )
         exc = ForecastRateLimitError(429, "", "https://example.com")
-        wait = policy.wait(self._make_state(exc))
-        assert wait >= 1.0
+        assert policy.wait(self._make_state(exc)) == 1.0
+
+    @pytest.mark.parametrize("initial_seconds", [0.5, 2.0])
+    def test_wait_does_not_warn_about_deprecated_initial(self, initial_seconds: float) -> None:
+        policy = RetryPolicy(
+            max_attempts=3,
+            initial_seconds=initial_seconds,
+            max_seconds=60.0,
+            jitter_seconds=0.0,
+        )
+        exc = ForecastServerError(500, "", "https://example.com")
+        state = self._make_state(exc)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert policy.wait(state) == initial_seconds

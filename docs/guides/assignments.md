@@ -117,8 +117,8 @@ Use `AssignmentRequest` to build the payload. Only `start_date`, `end_date`, `pr
             end_date=date(2026, 1, 31),
             project_id=10,
             person_id=5,
-            allocation=480,           # minutes per day (optional)
-            notes="Morning shift",    # optional
+            allocation=480,  # minutes per day (optional)
+            notes="Morning shift",  # optional
             active_on_days_off=True,  # optional, default False
         )
     )
@@ -178,7 +178,7 @@ Use `AssignmentRequest` to build the payload. Only `start_date`, `end_date`, `pr
             project_id=10,
             person_id=5,
             allocation=360,
-        )
+        ),
     )
     print("Updated:", updated.id)
     ```
@@ -194,7 +194,7 @@ Use `AssignmentRequest` to build the payload. Only `start_date`, `end_date`, `pr
             project_id=10,
             person_id=5,
             allocation=360,
-        )
+        ),
     )
     print("Updated:", updated.id)
     ```
@@ -229,15 +229,15 @@ so any additional fields the API returns are accessible as attributes:
 
 ```python
 assignment = assignments[0]
-print(assignment.id)               # int
-print(assignment.start_date)       # date
-print(assignment.end_date)         # date
-print(assignment.allocation)       # int | None
-print(assignment.project_id)       # int | None
-print(assignment.person_id)        # int | None
-print(assignment.placeholder_id)   # int | None
-print(assignment.notes)            # str | None
-print(assignment.updated_at)       # datetime
+print(assignment.id)  # int
+print(assignment.start_date)  # date
+print(assignment.end_date)  # date
+print(assignment.allocation)  # int | None
+print(assignment.project_id)  # int | None
+print(assignment.person_id)  # int | None
+print(assignment.placeholder_id)  # int | None
+print(assignment.notes)  # str | None
+print(assignment.updated_at)  # datetime
 print(assignment.active_on_days_off)  # bool
 ```
 

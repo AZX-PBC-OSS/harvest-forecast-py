@@ -94,6 +94,7 @@ uv add harvest-forecast-py
     import asyncio
     from harvest_forecast import ForecastClient
 
+
     async def main() -> None:
         async with ForecastClient(
             access_token="your-personal-access-token",
@@ -103,6 +104,7 @@ uv add harvest-forecast-py
             people = await client.list_people()
             for person in people:
                 print(person.id, person.first_name, person.last_name)
+
 
     asyncio.run(main())
     ```

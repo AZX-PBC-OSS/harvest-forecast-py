@@ -300,6 +300,7 @@ Then test your changes interactively:
 import asyncio
 from harvest_forecast import ForecastClient, RetryPolicy
 
+
 async def main():
     async with ForecastClient(
         access_token="your-token",
@@ -309,6 +310,7 @@ async def main():
     ) as client:
         people = await client.list_people()
         print(people)
+
 
 asyncio.run(main())
 ```
@@ -349,12 +351,11 @@ Always use type hints on all public boundaries:
 
 ```python
 # Good
-def list_assignments(self, filter: AssignmentFilter) -> list[Assignment]:
-    ...
+def list_assignments(self, filter: AssignmentFilter) -> list[Assignment]: ...
+
 
 # Bad
-def list_assignments(self, filter):
-    ...
+def list_assignments(self, filter): ...
 ```
 
 ### Docstrings

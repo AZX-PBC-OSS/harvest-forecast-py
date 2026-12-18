@@ -45,7 +45,7 @@ class RetryPolicy:
             base = 0.0
         else:
             base = wait_exponential_jitter(
-                initial=self.initial_seconds,
+                multiplier=self.initial_seconds,
                 max=self.max_seconds,
                 jitter=self.jitter_seconds,
             )(state)

@@ -13,7 +13,7 @@ The library has three runtime dependencies:
 | :-- | :-- |
 | [httpx](https://www.python-httpx.org/) `>=0.28` | HTTP client (async and sync) |
 | [pydantic](https://docs.pydantic.dev/) `>=2.0` | Response model validation |
-| [tenacity](https://github.com/jd/tenacity) `>=9.0` | Retry logic with backoff |
+| [tenacity](https://github.com/jd/tenacity) `>=9.2.1` | Retry logic with backoff |
 
 ## Installing with pip
 

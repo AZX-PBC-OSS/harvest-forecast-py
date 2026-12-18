@@ -32,6 +32,7 @@ import asyncio
 from datetime import date
 from harvest_forecast import AssignmentFilter, ForecastClient
 
+
 async def main() -> None:
     async with ForecastClient(
         access_token="your-personal-access-token",
@@ -48,6 +49,7 @@ async def main() -> None:
                 end_date=date(2026, 1, 31),
             ),
         )
+
 
 asyncio.run(main())
 ```
@@ -143,6 +145,7 @@ import asyncio
 from datetime import datetime, UTC
 from harvest_forecast import HarvestClient
 
+
 async def main() -> None:
     async with HarvestClient(
         access_token="your-personal-access-token",
@@ -154,6 +157,7 @@ async def main() -> None:
             updated_since=datetime(2026, 7, 26, tzinfo=UTC),
         )
         invoices = await client.list_invoices(state="open")
+
 
 asyncio.run(main())
 ```

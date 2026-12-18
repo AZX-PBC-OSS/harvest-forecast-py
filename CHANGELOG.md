@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/AZX-PBC-OSS/harvest-forecast-py/compare/v0.4.0...v0.4.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **retry:** migrate wait_exponential_jitter to multiplier and refresh dependencies ([#12](https://github.com/AZX-PBC-OSS/harvest-forecast-py/issues/12)) ([9787ff5](https://github.com/AZX-PBC-OSS/harvest-forecast-py/commit/9787ff5ae7712e7ea1958ddc599c741caa5e9ade)), refs [#11](https://github.com/AZX-PBC-OSS/harvest-forecast-py/issues/11)
+
 ## [0.4.0](https://github.com/AZX-PBC-OSS/harvest-forecast-py/compare/v0.3.0...v0.4.0) (2026-09-22)
 
 
